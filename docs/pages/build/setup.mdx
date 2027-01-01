@@ -1,229 +1,448 @@
----
-title: Create your first build
-description: Learn how to create a build for your app with Expo Build.
----
 
-import { AgentPrompt } from '~/ui/components/AgentPrompt';
-import { Collapsible } from '~/ui/components/Collapsible';
-import { Prerequisites, Requirement } from '~/ui/components/Prerequisites';
-import { Terminal } from '~/ui/components/Snippet';
-import { Step } from '~/ui/components/Step';
-import { Tabs, Tab } from '~/ui/components/Tabs';
-import { A } from '~/ui/components/Text';
-
-<AgentPrompt
-  title="Create your first build with an AI agent"
-  description="Paste this into Claude, Cursor, Codex, or another agent.">
-
-```text wrap
-Create the first build of my project with Expo Build. Use https://docs.expo.dev/build/setup.md as the source for each command.
-
-1. Check that EAS CLI is installed and up to date. If it is not, run `npm install -g eas-cli`.
-2. Check that I am logged in with `eas whoami`. If I am not, stop and ask me to run `eas login` or to set `EXPO_TOKEN`. Do not print a token.
-3. Ask me for the platform (`android` or `ios`) and the build type: a development build to install on a device, emulator, or simulator, or a production build for the app stores.
-4. If the project has no eas.json, ask me to run `eas build:configure --platform <platform>` in my terminal, because the command asks questions. Continue when eas.json exists.
-5. For a development build, run `npx expo install expo-dev-client`. For an iOS Simulator build, set `ios.simulator` to `true` on the `development` profile in eas.json.
-6. For an Android build or an iOS Simulator build, run `eas build --platform <platform> --profile <development or production> --non-interactive --no-wait`. If the project has no Android keystore, EAS CLI generates one.
-7. For an iOS build for a device or the App Store, EAS CLI asks me to sign in to my Apple Developer account. Stop and ask me to run `eas build --platform ios --profile <development or production>` in my terminal. Do not ask for my Apple ID or password.
-8. Give me the build details page link and tell me which commands you ran. To check the status later, run `eas build:list --limit 1`. To upload a production build to a store, I need a Google Play Developer or Apple Developer Program membership.
-```
-
-</AgentPrompt>
-
-Expo Build allows you to build a ready-to-submit binary of your app for the Google Play Store or Apple App Store. In this guide, let's learn how to do that.
-
-Alternatively, if you prefer to install the app directly to your Android device/emulator or install it in the iOS Simulator, we will point you toward resources that explain how to do that.
-
-For a small app, builds for Android and iOS platforms trigger within a few minutes. If you encounter any issues along the way, you can reach out on <A href="https://chat.expo.dev/" shouldLeakReferrer>Discord and forums</A>.
-
-> **info** Expo Build is a rapidly evolving service. Before you set out to create a build for your project we recommend consulting the [limitations](/build-reference/limitations) and the other prerequisites below.
-
-<Prerequisites>
-  <Requirement title="A React Native Android or iOS project">
-    Don't have a project yet? It's quick and easy to create a "Hello world" app you can use with this guide:
-
-    <Terminal
-      cmd={{
-        npm: ['$ npx create-expo-app@latest my-app'],
-        yarn: ['$ yarn create expo-app my-app'],
-        pnpm: ['$ pnpm create expo-app my-app'],
-        bun: ['$ bun create expo my-app'],
-      }}
-    />
-
-    Expo Build also works well with projects created by `npx create-react-native-app`, `npx react-native`, `ignite-cli`, and other project bootstrapping tools.
-
-  </Requirement>
-  <Requirement title="An Expo account">
-    Expo Build is available to anyone with an Expo account, regardless of whether you pay for Expo Services or use the Free plan. You can sign up at [expo.dev](https://expo.dev/signup).
-
-    Paid subscribers get quality improvements such as additional build concurrencies, priority access to minimize the time your builds spend queueing, and increased limits on build timeouts. Learn more about different plans and benefits at [Expo pricing](https://expo.dev/pricing).
-
-  </Requirement>
-</Prerequisites>
-
-<Step label="1">
-## Install the latest EAS CLI
-
-EAS CLI is the command-line app that you will use to interact with Expo Services from your terminal. To install it, run the command:
-
-<Terminal
-  cmd={{
-    npm: ['$ npm install --global eas-cli'],
-    yarn: ['$ yarn global add eas-cli'],
-    pnpm: ['$ pnpm add --global eas-cli'],
-    bun: ['$ bun add --global eas-cli'],
-  }}
-/>
-
-You can also use the above command to check if a new version of EAS CLI is available. We encourage you to always stay up to date with the latest version.
-
-> You may alternatively use `npx eas-cli@latest` instead of the global installation. When opting for this, remember to always use it instead of `eas` whenever it's called for in the documentation.
-
-</Step>
-
-<Step label="2">
-## Log in to your Expo account
-
-If you are already signed in to an Expo account using Expo CLI, you can skip the steps described in this section. If you are not, run the following command to log in:
-
-<Terminal cmd={['$ eas login']} />
-
-You can check whether you are logged in by running `eas whoami`.
-
-</Step>
-
-<Step label="3">
-## Configure the project
-
-To configure an Android or an iOS project for Expo Build, run the following command:
-
-<Terminal cmd={['$ eas build:configure']} />
-
-To learn more about what happens behind the scenes, see [build configuration process reference](/build-reference/build-configuration).
-
-For development, we recommend creating a [development build](/develop/development-builds/introduction/), which is a debug build of your app and contains the [`expo-dev-client`](/versions/latest/sdk/dev-client/) library. It helps you iterate as quickly as possible and provides a more flexible, reliable, and complete development environment. To install the library, run the following command:
-
-<Terminal
-  cmd={{
-    npm: ['$ npx expo install expo-dev-client'],
-    yarn: ['$ yarn expo install expo-dev-client'],
-    pnpm: ['$ pnpm expo install expo-dev-client'],
-    bun: ['$ bun expo install expo-dev-client'],
-  }}
-/>
-
-Additional configuration may be required for some scenarios:
-
-- Does your app code depend on environment variables? [Add them to your build configuration](/eas/environment-variables).
-- Is your project inside of a monorepo? [Follow these instructions](/build-reference/build-with-monorepos).
-- Do you use private npm packages? [Add your npm token](/build-reference/private-npm-packages).
-- Does your app depend on specific versions of tools like Node, Yarn, npm, CocoaPods, or Xcode? [Specify these versions in your build configuration](/build/eas-json).
-
-</Step>
-
-<Step label="4">
-## Run a build
-
-### Build for Android Emulator/device or iOS Simulator
-
-The easiest way to try out Expo Build is to create a build that you can run on your Android device/emulator or iOS Simulator. It's quicker than uploading it to a store, and you don't need store developer membership accounts. If you'd like to try this, read about [creating an installable APK for Android](/tutorial/eas/android-development-build/) and [creating a simulator build for iOS](/tutorial/eas/ios-development-build-for-simulators/).
-
-### Build for app stores
-
-Before the build process can start for app stores, you will need to have a store developer account and generate or provide app signing credentials.
-
-Whether you have experience with generating app signing credentials or not, EAS CLI does the heavy lifting. You can opt-in for EAS CLI to handle the app signing credentials process. Check out the steps for [Android app signing credentials](#android-app-signing-credentials) or [iOS app signing credentials](#ios-app-signing-credentials) process below for more information.
-
-<Collapsible summary="Google Play Developer membership is required to distribute to the Google Play Store.">
-
-You can build and sign your app using Expo Build, but you can't upload it to the Google Play Store unless you have a membership, a one-time $25 USD fee.
-
-</Collapsible>
-
-<Collapsible summary="Apple Developer Program membership is required to build for the Apple App Store.">
-
-If you are going to use Expo Build to create release builds for the Apple App Store, you need access to an account with a $99 USD [Apple Developer Program](https://developer.apple.com/programs) membership.
-
-</Collapsible>
-
-After you have confirmed that you have a Google Play Store or Apple App Store account and decided whether or not EAS CLI should handle app signing credentials, you can proceed with the following set of commands to build for the platform's store:
-
-<Tabs tabs={['Android', 'iOS']}>
-  <Tab>
-    <Terminal cmd={['$ eas build --platform android']} />
-  </Tab>
-  <Tab>
-    <Terminal cmd={['$ eas build --platform ios']} />
-  </Tab>
-</Tabs>
-
-> You can attach a message to the build by passing `--message` to the build command, for example, `eas build --platform ios --message "Some message"`. The message will appear on the website. It comes in handy when you want to leave a note with the purpose of the build for your team.
-
-Alternatively, you can use `--platform all` option to build for Android and iOS at the same time:
-
-<Terminal cmd={['$ eas build --platform all']} />
-
-> If you have released your app to stores previously and have existing [app signing credentials](/app-signing/app-credentials/) that you want to use, [follow these instructions to configure them](/app-signing/existing-credentials).
-
-#### Android app signing credentials
-
-- If you have not yet generated a keystore for your app, you can let EAS CLI take care of that for you by selecting `Generate new keystore`, and then you are done. The keystore is stored securely on Expo servers.
-- If you have previously built your app with `expo build:android`, you can use the same credentials here.
-- If you want to manually generate your keystore, see the [manual Android credentials guide](/app-signing/local-credentials#android-credentials) for more information.
-
-#### iOS app signing credentials
-
-- If you have not generated a provisioning profile and/or distribution certificate yet, you can let EAS CLI take care of that for you by signing into your Apple Developer Program account and following the prompts.
-- If you have already built your app with `expo build:ios`, you can use the same credentials here.
-- If you want to rather manually generate your credentials, refer to the [manual iOS credentials guide](/app-signing/local-credentials#ios-credentials) for more information.
-
-</Step>
-
-<Step label="5">
-## Wait for the build to complete
-
-By default, the `eas build` command will wait for your build to complete, but you can interrupt it if you prefer not to wait. Monitor the progress and read the logs by following the link to the build details page that EAS CLI prompts once the build process gets started. You can also find this page by visiting [your build dashboard](https://expo.dev/builds) or running the following command:
-
-<Terminal cmd={['$ eas build:list']} />
-
-If you are a member of an organization and your build is on its behalf, you will find the build details on [the build dashboard for that account](https://expo.dev/accounts/[account]/builds).
-
-> **Did your build fail?** Double check that you followed any applicable instructions in the [configuration step](#configure-the-project) and refer to the [troubleshooting guide](/build-reference/troubleshooting) if needed.
-
-</Step>
-
-<Step label="6">
-## Deploy the build
-
-If you have made it to this step, congratulations! Depending on which path you chose, you now either have a build that is ready to upload to an app store, or you have a build that you can install directly on an Android device/iOS Simulator.
-
-### Distribute your app to an app store
-
-You will only be able to submit to an app store if you built specifically for that purpose. If you created a build for a store, [learn how to submit your app to app stores with Expo Submit](/deploy/submit-to-app-stores/).
-
-### Install and run the app
-
-You will only be able to install the app directly to your Android device/iOS Simulator if you explicitly built it for that purpose. If you built for app store distribution, you will need to upload to an app store and then install it from there (for example, from Apple's TestFlight app).
-
-To learn how to install the app directly to your Android device/iOS Simulator, navigate to your build details page from [your build dashboard](https://expo.dev/accounts/[account]/builds) and click the "Install" button.
-
-</Step>
-
-## Next steps
-
-We walked you through the steps to create your first build with Expo Build without going into too much depth on any particular part of the process.
-
-When you are ready to learn more, we recommend proceeding through the following topics to learn more:
-
-- [Configuration with eas.json](/build/eas-json)
-- [Internal distribution](/build/internal-distribution)
-- [Updates](/build/updates)
-- [Automating submissions](/build/automate-submissions)
-- [Triggering builds from CI](/build/building-on-ci)
-
-You may also want to dig through the reference section to learn more about the topics that interest you most, such as:
-
-- [Build webhooks](/eas/webhooks)
-- [Build server infrastructure](/build-reference/infrastructure)
-- How the [Android](/build-reference/android-builds) and [iOS](/build-reference/ios-builds) build processes work
+import React, { useState } from "react";
+import {
+  View, Text, TextInput, ScrollView, TouchableOpacity,
+  Image, StyleSheet, StatusBar, Alert
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+
+const CATEGORIES = ["All", "Tops", "Bottoms", "Outerwear", "Shoes", "Accessories"];
+
+const INITIAL_ITEMS = [
+  { id: "1", name: "Boxy Maroon Tee", category: "Tops", color: "Maroon", material: "Cotton", style: "Casual", image: null },
+  { id: "2", name: "Wide Leg Denim", category: "Bottoms", color: "Dark Indigo", material: "Denim", style: "Streetwear", image: null },
+  { id: "3", name: "Black Overshirt", category: "Outerwear", color: "Black", material: "Cotton", style: "Minimalist", image: null },
+];
+
+export default function App() {
+  const [screen, setScreen] = useState("Home");
+  const [items, setItems] = useState(INITIAL_ITEMS);
+  const [filter, setFilter] = useState("All");
+  const [editing, setEditing] = useState(null);
+
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("Tops");
+  const [color, setColor] = useState("");
+  const [material, setMaterial] = useState("");
+  const [style, setStyle] = useState("");
+  const [photo, setPhoto] = useState(null);
+
+  const visibleItems = items.filter(
+    item => filter === "All" || item.category === filter
+  );
+
+  function resetForm() {
+    setName("");
+    setCategory("Tops");
+    setColor("");
+    setMaterial("");
+    setStyle("");
+    setPhoto(null);
+    setEditing(null);
+  }
+
+  function openAdd() {
+    resetForm();
+    setScreen("Add");
+  }
+
+  function openEdit(item) {
+    setEditing(item);
+    setName(item.name);
+    setCategory(item.category);
+    setColor(item.color);
+    setMaterial(item.material);
+    setStyle(item.style);
+    setPhoto(item.image);
+    setScreen("Add");
+  }
+
+  async function choosePhoto() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert("Permission needed", "Please allow gallery access.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      setPhoto(result.assets[0].uri);
+    }
+  }
+
+  function saveItem() {
+    if (!name.trim() || !color.trim()) {
+      Alert.alert("Missing information", "Please enter the item name and color.");
+      return;
+    }
+
+    const data = {
+      id: editing ? editing.id : Date.now().toString(),
+      name: name.trim(),
+      category,
+      color: color.trim(),
+      material: material.trim() || "Not specified",
+      style: style.trim() || "Not specified",
+      image: photo,
+    };
+
+    if (editing) {
+      setItems(old => old.map(item => item.id === editing.id ? data : item));
+    } else {
+      setItems(old => [data, ...old]);
+    }
+
+    resetForm();
+    setScreen("Wardrobe");
+  }
+
+  function deleteItem(id) {
+    Alert.alert("Delete item", "Remove this clothing item from your wardrobe?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          setItems(old => old.filter(item => item.id !== id));
+        }
+      }
+    ]);
+  }
+
+  function navTo(destination) {
+    if (destination !== "Add") resetForm();
+    setScreen(destination);
+  }
+
+  function Header({ title, subtitle }) {
+    return (
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.brand}>WARDROBE.</Text>
+          <Text style={styles.headerTitle}>{title}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+        </View>
+        <Text style={styles.headerMark}>W.</Text>
+      </View>
+    );
+  }
+
+  function ItemCard({ item }) {
+    return (
+      <View style={styles.itemCard}>
+        <TouchableOpacity
+          style={styles.itemImage}
+          onPress={() => openEdit(item)}
+        >
+          {item.image ? (
+            <Image source={{ uri: item.image }} style={styles.photo} />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Text style={styles.placeholderIcon}>◇</Text>
+              <Text style={styles.placeholderText}>NO IMAGE</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+        <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
+        <Text style={styles.itemMeta}>{item.category} · {item.color}</Text>
+        <View style={styles.itemActions}>
+          <TouchableOpacity onPress={() => openEdit(item)}>
+            <Text style={styles.actionText}>EDIT</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => deleteItem(item.id)}>
+            <Text style={styles.deleteText}>DELETE</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  function HomeScreen() {
+    return (
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Header title="Your personal closet." subtitle="A considered approach to everyday dressing." />
+
+        <View style={styles.hero}>
+          <Text style={styles.eyebrow}>YOUR COLLECTION</Text>
+          <Text style={styles.heroNumber}>{String(items.length).padStart(2, "0")}</Text>
+          <Text style={styles.heroCaption}>TOTAL CLOTHING ITEMS</Text>
+          <View style={styles.heroLine} />
+          <Text style={styles.heroQuote}>Less clutter. More intention.</Text>
+        </View>
+
+        <View style={styles.statsRow}>
+          <View style={styles.statBox}>
+            <Text style={styles.statNumber}>
+              {items.filter(i => i.category === "Tops").length}
+            </Text>
+            <Text style={styles.statLabel}>TOPS</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statNumber}>
+              {items.filter(i => i.category === "Bottoms").length}
+            </Text>
+            <Text style={styles.statLabel}>BOTTOMS</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statNumber}>
+              {items.filter(i => i.category === "Shoes").length}
+            </Text>
+            <Text style={styles.statLabel}>SHOES</Text>
+          </View>
+        </View>
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>RECENT ADDITIONS</Text>
+          <TouchableOpacity onPress={() => navTo("Wardrobe")}>
+            <Text style={styles.linkText}>VIEW ALL →</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.grid}>
+          {items.slice(0, 4).map(item => <ItemCard key={item.id} item={item} />)}
+        </View>
+
+        <TouchableOpacity style={styles.primaryButton} onPress={openAdd}>
+          <Text style={styles.primaryButtonText}>＋  ADD NEW ITEM</Text>
+        </TouchableOpacity>
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    );
+  }
+
+  function WardrobeScreen() {
+    return (
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Header title="My wardrobe." subtitle="Every piece has its place." />
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>COLLECTION / {items.length}</Text>
+          <TouchableOpacity onPress={openAdd}>
+            <Text style={styles.linkText}>＋ ADD ITEM</Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
+          {CATEGORIES.map(cat => (
+            <TouchableOpacity
+              key={cat}
+              style={[styles.filter, filter === cat && styles.activeFilter]}
+              onPress={() => setFilter(cat)}
+            >
+              <Text style={[styles.filterText, filter === cat && styles.activeFilterText]}>
+                {cat.toUpperCase()}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {visibleItems.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptySymbol}>◇</Text>
+            <Text style={styles.emptyTitle}>Nothing here yet.</Text>
+            <Text style={styles.subtitle}>Add a piece to start your collection.</Text>
+          </View>
+        ) : (
+          <View style={styles.grid}>
+            {visibleItems.map(item => <ItemCard key={item.id} item={item} />)}
+          </View>
+        )}
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    );
+  }
+
+  function AddScreen() {
+    return (
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <Header
+          title={editing ? "Edit item." : "New addition."}
+          subtitle="Document your clothing collection."
+        />
+
+        <TouchableOpacity style={styles.uploadBox} onPress={choosePhoto}>
+          {photo ? (
+            <Image source={{ uri: photo }} style={styles.uploadPhoto} />
+          ) : (
+            <>
+              <Text style={styles.uploadIcon}>＋</Text>
+              <Text style={styles.uploadTitle}>ADD PHOTOGRAPH</Text>
+              <Text style={styles.subtitle}>Select an image from your gallery</Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        <Text style={styles.inputLabel}>ITEM NAME *</Text>
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          placeholder="e.g. Boxy Cotton Tee"
+          placeholderTextColor="#888"
+        />
+
+        <Text style={styles.inputLabel}>CATEGORY</Text>
+        <View style={styles.categoryOptions}>
+          {CATEGORIES.slice(1).map(cat => (
+            <TouchableOpacity
+              key={cat}
+              style={[styles.categoryChip, category === cat && styles.selectedChip]}
+              onPress={() => setCategory(cat)}
+            >
+              <Text style={[styles.chipText, category === cat && styles.selectedChipText]}>
+                {cat}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={styles.inputLabel}>COLOR *</Text>
+        <TextInput
+          style={styles.input}
+          value={color}
+          onChangeText={setColor}
+          placeholder="e.g. Maroon"
+          placeholderTextColor="#888"
+        />
+
+        <Text style={styles.inputLabel}>MATERIAL</Text>
+        <TextInput
+          style={styles.input}
+          value={material}
+          onChangeText={setMaterial}
+          placeholder="e.g. Cotton, Denim"
+          placeholderTextColor="#888"
+        />
+
+        <Text style={styles.inputLabel}>STYLE</Text>
+        <TextInput
+          style={styles.input}
+          value={style}
+          onChangeText={setStyle}
+          placeholder="e.g. Streetwear, Minimalist"
+          placeholderTextColor="#888"
+        />
+
+        <TouchableOpacity style={styles.primaryButton} onPress={saveItem}>
+          <Text style={styles.primaryButtonText}>
+            {editing ? "SAVE CHANGES" : "ADD TO WARDROBE"}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.cancelButton} onPress={() => navTo("Wardrobe")}>
+          <Text style={styles.cancelText}>CANCEL</Text>
+        </TouchableOpacity>
+        <View style={{ height: 32 }} />
+      </ScrollView>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F3EF" />
+
+      <View style={styles.content}>
+        {screen === "Home" && <HomeScreen />}
+        {screen === "Wardrobe" && <WardrobeScreen />}
+        {screen === "Add" && <AddScreen />}
+      </View>
+
+      {screen !== "Add" && (
+        <View style={styles.nav}>
+          <TouchableOpacity style={styles.navButton} onPress={() => navTo("Home")}>
+            <Text style={[styles.navIcon, screen === "Home" && styles.navActive]}>⌂</Text>
+            <Text style={[styles.navLabel, screen === "Home" && styles.navActive]}>HOME</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.navButton} onPress={() => navTo("Wardrobe")}>
+            <Text style={[styles.navIcon, screen === "Wardrobe" && styles.navActive]}>▤</Text>
+            <Text style={[styles.navLabel, screen === "Wardrobe" && styles.navActive]}>WARDROBE</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.navButton} onPress={openAdd}>
+            <Text style={styles.navPlus}>＋</Text>
+            <Text style={styles.navLabel}>ADD ITEM</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F4F3EF" },
+  content: { flex: 1, paddingHorizontal: 20, paddingTop: 12 },
+  header: {
+    flexDirection: "row", justifyContent: "space-between",
+    alignItems: "center", paddingTop: 14, paddingBottom: 24
+  },
+  brand: { fontSize: 12, fontWeight: "900", letterSpacing: 3, color: "#111" },
+  headerTitle: { fontSize: 29, fontWeight: "800", color: "#111", marginTop: 18, letterSpacing: -1 },
+  subtitle: { fontSize: 12, color: "#777", marginTop: 5 },
+  headerMark: { fontSize: 27, fontWeight: "900", color: "#111" },
+  hero: { backgroundColor: "#171717", padding: 25, minHeight: 205, justifyContent: "center" },
+  eyebrow: { color: "#AAA", fontSize: 9, letterSpacing: 3, fontWeight: "700" },
+  heroNumber: { color: "#F4F3EF", fontSize: 72, fontWeight: "200", marginTop: 5 },
+  heroCaption: { color: "#AAA", fontSize: 9, letterSpacing: 2 },
+  heroLine: { height: 1, backgroundColor: "#555", marginVertical: 15 },
+  heroQuote: { color: "#DDD", fontSize: 12, fontStyle: "italic" },
+  statsRow: { flexDirection: "row", gap: 10, marginVertical: 18 },
+  statBox: { flex: 1, backgroundColor: "#E9E8E3", padding: 14 },
+  statNumber: { fontSize: 26, fontWeight: "700", color: "#171717" },
+  statLabel: { fontSize: 8, letterSpacing: 1.5, color: "#777", marginTop: 5 },
+  sectionHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 15, marginBottom: 14 },
+  sectionTitle: { fontSize: 10, letterSpacing: 2, fontWeight: "800", color: "#222" },
+  linkText: { fontSize: 9, fontWeight: "800", letterSpacing: 1, color: "#555" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  itemCard: { width: "48%", marginBottom: 20 },
+  itemImage: { width: "100%", height: 150, backgroundColor: "#E7E6E1" },
+  photo: { width: "100%", height: "100%", resizeMode: "cover" },
+  imagePlaceholder: { flex: 1, justifyContent: "center", alignItems: "center" },
+  placeholderIcon: { fontSize: 38, color: "#999" },
+  placeholderText: { fontSize: 8, letterSpacing: 2, color: "#999", marginTop: 5 },
+  itemName: { color: "#171717", fontSize: 12, fontWeight: "800", marginTop: 9 },
+  itemMeta: { color: "#777", fontSize: 10, marginTop: 4 },
+  itemActions: { flexDirection: "row", justifyContent: "space-between", marginTop: 9 },
+  actionText: { fontSize: 9, letterSpacing: 1, fontWeight: "800", color: "#333" },
+  deleteText: { fontSize: 9, letterSpacing: 1, fontWeight: "800", color: "#A34D4D" },
+  primaryButton: { backgroundColor: "#171717", padding: 18, alignItems: "center", marginTop: 15 },
+  primaryButtonText: { color: "#FFF", fontSize: 10, fontWeight: "800", letterSpacing: 2 },
+  filters: { marginBottom: 20, flexGrow: 0 },
+  filter: { paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: "#CCC", marginRight: 7 },
+  activeFilter: { backgroundColor: "#171717", borderColor: "#171717" },
+  filterText: { fontSize: 9, fontWeight: "700", color: "#555" },
+  activeFilterText: { color: "#FFF" },
+  emptyState: { alignItems: "center", paddingVertical: 65 },
+  emptySymbol: { fontSize: 48, color: "#AAA" },
+  emptyTitle: { fontSize: 17, fontWeight: "800", marginTop: 15, color: "#222" },
+  uploadBox: { height: 190, backgroundColor: "#E8E7E2", alignItems: "center", justifyContent: "center", marginBottom: 22, overflow: "hidden" },
+  uploadIcon: { fontSize: 35, color: "#444" },
+  uploadTitle: { fontSize: 10, fontWeight: "800", letterSpacing: 2, color: "#333", marginTop: 8 },
+  uploadPhoto: { width: "100%", height: "100%", resizeMode: "contain" },
+  inputLabel: { fontSize: 9, fontWeight: "800", letterSpacing: 2, color: "#444", marginBottom: 8, marginTop: 15 },
+  input: { borderBottomWidth: 1, borderBottomColor: "#BDBCB6", paddingVertical: 12, fontSize: 13, color: "#171717" },
+  categoryOptions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryChip: { borderWidth: 1, borderColor: "#CCC", paddingVertical: 10, paddingHorizontal: 12 },
+  selectedChip: { backgroundColor: "#171717", borderColor: "#171717" },
+  chipText: { color: "#555", fontSize: 10 },
+  selectedChipText: { color: "#FFF" },
+  cancelButton: { alignItems: "center", padding: 16 },
+  cancelText: { fontSize: 10, letterSpacing: 2, color: "#777", fontWeight: "700" },
+  nav: {
+    height: 70, flexDirection: "row", backgroundColor: "#F4F3EF",
+    borderTopWidth: 1, borderTopColor: "#DDD",
+    justifyContent: "space-around", alignItems: "center",
+    paddingBottom: 5
+  },
+  navButton: { alignItems: "center", justifyContent: "center", minWidth: 65 },
+  navIcon: { fontSize: 22, color: "#999" },
+  navLabel: { fontSize: 8, color: "#999", letterSpacing: 1, marginTop: 3 },
+  navActive: { color: "#111", fontWeight: "900" },
+  navPlus: { fontSize: 23, color: "#111", fontWeight: "300" },
+});
